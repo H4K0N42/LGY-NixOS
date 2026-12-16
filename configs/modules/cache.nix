@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   repoUrl = "https://github.com/H4K0N42/LGY-NixOS";
   workDir = "/var/lib/lgy-cache";

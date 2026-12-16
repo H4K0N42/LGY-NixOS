@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 let
   esc = builtins.fromJSON ''"\u001b"'';
 in
@@ -13,4 +13,8 @@ in
     |___/___|_|_\\ \\_/ |___|_|_\\       |_|\\_|___\\___|_||_| |_|   /___|\\___/|_|\\_\\____/_/ \\_\\_| |_| |___|_|\\_|  \\___/|___/|___|_|_\\ /_/ \\_\\___/|___/___/\\___|_||_/_/ \\_\\____|_| |___|_|\\_(_)
     ${esc}[0m
   '';
+
+  # kein Desktop auf Servern
+  services.flatpak.enable = lib.mkForce false;
+  services.xserver.enable = lib.mkForce false;
 }
