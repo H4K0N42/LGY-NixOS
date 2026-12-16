@@ -26,5 +26,12 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git merge --no-edit origin/main
-          git push
+          if git diff --quiet origin/main HEAD; then
+            # dev has nothing main lacks (e.g. after a squash merge):
+            # reset so dev isn't shown as "commits ahead" forever
+            git reset --hard origin/main
+            git push --force-with-lease origin dev
+          else
+            git merge --no-edit origin/main
+            git push
+          fi

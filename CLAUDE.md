@@ -10,8 +10,8 @@ Dieses Repo enthält die NixOS-Konfiguration für die Rechner am LGY (Schul-PCs,
 - Vor dem Merge nach `main`: kurz zusammenfassen, welche Commits rübergehen (`git log main..dev --oneline`).
 - **Nach `main` wird immer per Squash-Merge übernommen** (PR `dev` → `main`, dann `gh pr merge --squash`). Kein normaler Merge-Commit, kein Rebase-Merge.
 - Commits werden mit dem GitHub-Account des Nutzers erstellt (in diesem Repo per lokaler `git config user.name`/`user.email` gesetzt), nicht als „Claude“. Claude steht nur als Co-Autor in der Commit-Message: `Co-Authored-By: Claude <noreply@anthropic.com>` (bzw. die jeweils aktuelle Modellbezeichnung). Die Git-Identität nicht ändern und nicht mit `-c user.name=...` überschreiben.
-- Nicht force-pushen, keine History von `main` umschreiben.
-- `dev` wird per GitHub Action (`.github/workflows/sync-dev.yml`) automatisch mit `main` synchronisiert, sobald `main` sich ändert. Vor dem Arbeiten deshalb `git pull` auf `dev`, um Merge-Konflikte zu vermeiden.
+- Nicht force-pushen, keine History von `main` umschreiben. Einzige Ausnahme ist die Sync-Action (siehe unten), Claude selbst pusht nie mit `--force`.
+- `dev` wird per GitHub Action (`.github/workflows/sync-dev.yml`) automatisch mit `main` synchronisiert, sobald `main` sich ändert. Hat `dev` danach denselben Inhalt wie `main` (typisch nach einem Squash-Merge), setzt die Action `dev` per Force-Push auf `main` zurück, damit GitHub `dev` nicht dauerhaft als „commits ahead“ anzeigt. Sonst mergt sie `main` in `dev`. Vor dem Arbeiten deshalb `git pull` auf `dev`, um Merge-Konflikte zu vermeiden.
 - `flake.lock` wird jeden Samstag automatisch auf `main` aktualisiert (`.github/workflows/update-flake-lock.yml`). `flake.lock` nur anfassen, wenn es ausdrücklich gewünscht ist.
 
 ## Aufbau
