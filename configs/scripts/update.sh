@@ -5,8 +5,11 @@ sleep 30
 TARGET_DIR="/etc/nixos/git-config"
 
 cd $TARGET_DIR
+BRANCH=$(git branch --show-current)
+BRANCH=${BRANCH:-main}
+
 git fetch origin
-git reset --hard origin/main
+git reset --hard "origin/$BRANCH"
 git clean -fd
 
 
