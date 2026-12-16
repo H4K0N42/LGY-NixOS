@@ -3,8 +3,13 @@
   pkgs,
   hostname,
   inputs,
+  lib,
   ...
 }:
+let
+  cacheUrl = "http://172.22.0.215:5000";
+  cachePublicKey = "lgy-cache-1:1sLBTrq1ApjCjsnzTXHJnbEx009V5nJqixiMT9iZhi8=";
+in
 {
   # https://search.nixos.org/packages
   environment.systemPackages = with pkgs; [
@@ -38,7 +43,7 @@
   services.flatpak.remotes = [
     {
       name = "flathub";
-      location = "https://dl.flathub.org/repo/flathub.flatpakrepo;";
+      location = "https://dl.flathub.org/repo/flathub.flatpakrepo";
     }
   ];
   services.flatpak.packages = [
@@ -75,6 +80,7 @@
     timeout = 1;
     systemd-boot = {
       enable = true;
+      configurationLimit = 5;
     };
   };
 
@@ -91,13 +97,18 @@
         "flakes"
       ];
       trusted-users = [ "root" ];
+
+      substituters = lib.mkBefore [ cacheUrl ];
+      trusted-public-keys = [ cachePublicKey ];
+      connect-timeout = 5;
+      fallback = true;
     };
 
     gc = {
       automatic = true;
       dates = "daily";
       persistent = true;
-      options = "--keep 5";
+      options = "--delete-older-than 14d";
     };
 
     optimise = {

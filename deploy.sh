@@ -6,9 +6,10 @@ CONFIG_FILE="/etc/nixos/configuration.nix"
 
 mkdir -p "$TARGET_DIR"
 git clone "$REPO_URL" "$TARGET_DIR"
+git -C "$TARGET_DIR" rev-parse HEAD > /etc/nixos/git-rev
 
 cp -f "$TARGET_DIR/flake.nix" "/etc/nixos/flake.nix"
-rm -f /etc/nixos/flake.lock
+cp -f "$TARGET_DIR/flake.lock" "/etc/nixos/flake.lock"
 
 read -rp "Hostname> " NEW_HOSTNAME
 
@@ -37,7 +38,11 @@ EOF
 fi
 
 cd /etc/nixos
-nixos-rebuild boot --install-bootloader --flake .#"$NEW_HOSTNAME"
+nixos-rebuild boot --install-bootloader --flake .#"$NEW_HOSTNAME" \
+    --option extra-substituters "http://172.22.0.215:5000" \
+    --option extra-trusted-public-keys "lgy-cache-1:1sLBTrq1ApjCjsnzTXHJnbEx009V5nJqixiMT9iZhi8=" \
+    --option connect-timeout 5 \
+    --option fallback true
 
 read
 
