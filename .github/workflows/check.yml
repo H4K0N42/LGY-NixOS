@@ -1,0 +1,50 @@
+name: Check
+
+# Formatting and evaluation only, nothing gets built
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      # nixfmt from the nixpkgs pinned in flake.lock
+      - run: git ls-files -z '*.nix' | xargs -0 nix run --inputs-from . nixpkgs#nixfmt --
+      # fails and shows what nixfmt would change
+      - run: git diff --exit-code
+
+  eval:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # one hostname per module combination (see segmentModules in flake.nix)
+        host: [PC, NOTE, PC-L, NOTE-L, CACHE, SRV]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - uses: cachix/install-nix-action@v31
+      - name: Recreate /etc/nixos layout
+        run: |
+          ws=$PWD/ws
+          mkdir -p "$ws"
+          rsync -a --exclude .git repo/ "$ws/git-config/"
+          cp repo/flake.nix repo/flake.lock "$ws/"
+          echo "${{ matrix.host }}" > "$ws/hostname"
+          # same stub the cache server uses (configs/modules/cache.nix)
+          cat > "$ws/configuration.nix" <<'EOF'
+          { lib, ... }:
+          {
+            fileSystems."/" = lib.mkDefault { device = "/dev/disk/by-label/nixos"; fsType = "ext4"; };
+            system.stateVersion = "26.05";
+          }
+          EOF
+      - name: Evaluate ${{ matrix.host }}
+        run: nix eval --raw "path:$PWD/ws#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel.drvPath"

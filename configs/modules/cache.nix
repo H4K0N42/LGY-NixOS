@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   repoUrl = "https://github.com/H4K0N42/LGY-NixOS";
   workDir = "/var/lib/lgy-cache";
@@ -106,7 +111,14 @@ in
     serviceConfig.Type = "oneshot";
     script = ''
       built=$(cut -c1-7 ${workDir}/last-built 2>/dev/null || echo "-------")
-      running=${lib.substring 0 7 (if config.system.configurationRevision != null then config.system.configurationRevision else "-------")}
+      running=${
+        lib.substring 0 7 (
+          if config.system.configurationRevision != null then
+            config.system.configurationRevision
+          else
+            "-------"
+        )
+      }
       mkdir -p /run/issue.d
       printf 'Letzter Build: %s    System: %s\n\n' "$built" "$running" > /run/issue.d/lgy-cache.issue
       ${pkgs.util-linux}/bin/agetty --reload || true
